@@ -1,0 +1,272 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics - Smart City Platform{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Analytics Dashboard</h1>
+        <p class="text-gray-600 mt-2">Comprehensive insights into complaint patterns and resolution metrics</p>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <div class="flex items-center">
+                <div class="bg-blue-100 p-3 rounded-full">
+                    <i class="fas fa-list text-blue-600 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <h3 class="text-2xl font-bold text-gray-900" id="totalComplaints">-</h3>
+                    <p class="text-gray-600">Total Complaints</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <div class="flex items-center">
+                <div class="bg-green-100 p-3 rounded-full">
+                    <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <h3 class="text-2xl font-bold text-gray-900" id="resolvedComplaints">-</h3>
+                    <p class="text-gray-600">Resolved</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <div class="flex items-center">
+                <div class="bg-yellow-100 p-3 rounded-full">
+                    <i class="fas fa-clock text-yellow-600 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <h3 class="text-2xl font-bold text-gray-900" id="pendingComplaints">-</h3>
+                    <p class="text-gray-600">Pending</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <div class="flex items-center">
+                <div class="bg-purple-100 p-3 rounded-full">
+                    <i class="fas fa-percentage text-purple-600 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <h3 class="text-2xl font-bold text-gray-900" id="resolutionRate">-</h3>
+                    <p class="text-gray-600">Resolution Rate</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <!-- Status Distribution -->
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <h2 class="text-xl font-semibold text-gray-900 mb-4">Status Distribution</h2>
+            <div id="statusChart" class="space-y-3">
+                <div class="text-center text-gray-500 py-8">
+                    <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+                    <p>Loading data...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Distribution -->
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <h2 class="text-xl font-semibold text-gray-900 mb-4">Category Distribution</h2>
+            <div id="categoryChart" class="space-y-3">
+                <div class="text-center text-gray-500 py-8">
+                    <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+                    <p>Loading data...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Urgency and Resolution Time -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <!-- Urgency Distribution -->
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <h2 class="text-xl font-semibold text-gray-900 mb-4">Urgency Distribution</h2>
+            <div id="urgencyChart" class="space-y-3">
+                <div class="text-center text-gray-500 py-8">
+                    <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+                    <p>Loading data...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resolution Time -->
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <h2 class="text-xl font-semibent text-gray-900 mb-4">Resolution Time</h2>
+            <div id="resolutionTimeChart" class="space-y-3">
+                <div class="text-center text-gray-500 py-8">
+                    <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+                    <p>Loading data...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rating Statistics -->
+    <div class="bg-white p-6 rounded-lg shadow-md">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Citizen Satisfaction</h2>
+        <div id="ratingStats" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="text-center">
+                <div class="text-3xl font-bold text-blue-600" id="avgRating">-</div>
+                <div class="text-gray-600">Average Rating</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl font-bold text-green-600" id="totalRatings">-</div>
+                <div class="text-gray-600">Total Ratings</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl font-bold text-purple-600" id="satisfactionRate">-</div>
+                <div class="text-gray-600">Satisfaction Rate</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        loadAnalytics();
+    });
+
+    function loadAnalytics() {
+        fetch('/api/complaints/analytics/')
+            .then(response => response.json())
+            .then(data => {
+                // Update key metrics
+                document.getElementById('totalComplaints').textContent = data.total_complaints || 0;
+                document.getElementById('resolvedComplaints').textContent = data.resolved_complaints || 0;
+                document.getElementById('pendingComplaints').textContent = data.pending_complaints || 0;
+                document.getElementById('resolutionRate').textContent = (data.resolution_rate || 0).toFixed(1) + '%';
+
+                // Update charts
+                updateStatusChart(data.status_distribution || []);
+                updateCategoryChart(data.category_distribution || []);
+                updateUrgencyChart(data.urgency_distribution || []);
+                updateResolutionTimeChart(data.avg_resolution_time_days);
+                updateRatingStats(data.rating_stats || {});
+            })
+            .catch(error => {
+                console.error('Error loading analytics:', error);
+            });
+    }
+
+    function updateStatusChart(data) {
+        const container = document.getElementById('statusChart');
+        if (data.length === 0) {
+            container.innerHTML = '<p class="text-gray-500 text-center">No data available</p>';
+            return;
+        }
+
+        const total = data.reduce((sum, item) => sum + item.count, 0);
+        container.innerHTML = data.map(item => `
+        <div class="flex justify-between items-center">
+            <span class="text-sm text-gray-700">${item.status.replace('_', ' ').toUpperCase()}</span>
+            <div class="flex items-center space-x-2">
+                <div class="w-32 bg-gray-200 rounded-full h-3">
+                    <div class="h-3 rounded-full ${getStatusBarColor(item.status)}" style="width: ${(item.count / total) * 100}%"></div>
+                </div>
+                <span class="text-sm text-gray-600 w-12">${item.count}</span>
+            </div>
+        </div>
+    `).join('');
+    }
+
+    function updateCategoryChart(data) {
+        const container = document.getElementById('categoryChart');
+        if (data.length === 0) {
+            container.innerHTML = '<p class="text-gray-500 text-center">No data available</p>';
+            return;
+        }
+
+        const total = data.reduce((sum, item) => sum + item.count, 0);
+        container.innerHTML = data.map(item => `
+        <div class="flex justify-between items-center">
+            <span class="text-sm text-gray-700">${item.category__name || item.name}</span>
+            <div class="flex items-center space-x-2">
+                <div class="w-32 bg-gray-200 rounded-full h-3">
+                    <div class="bg-blue-600 h-3 rounded-full" style="width: ${(item.count / total) * 100}%"></div>
+                </div>
+                <span class="text-sm text-gray-600 w-12">${item.count}</span>
+            </div>
+        </div>
+    `).join('');
+    }
+
+    function updateUrgencyChart(data) {
+        const container = document.getElementById('urgencyChart');
+        if (data.length === 0) {
+            container.innerHTML = '<p class="text-gray-500 text-center">No data available</p>';
+            return;
+        }
+
+        const total = data.reduce((sum, item) => sum + item.count, 0);
+        container.innerHTML = data.map(item => `
+        <div class="flex justify-between items-center">
+            <span class="text-sm text-gray-700">${item.urgency.toUpperCase()}</span>
+            <div class="flex items-center space-x-2">
+                <div class="w-32 bg-gray-200 rounded-full h-3">
+                    <div class="h-3 rounded-full ${getUrgencyBarColor(item.urgency)}" style="width: ${(item.count / total) * 100}%"></div>
+                </div>
+                <span class="text-sm text-gray-600 w-12">${item.count}</span>
+            </div>
+        </div>
+    `).join('');
+    }
+
+    function updateResolutionTimeChart(avgDays) {
+        const container = document.getElementById('resolutionTimeChart');
+        if (!avgDays) {
+            container.innerHTML = '<p class="text-gray-500 text-center">No resolution time data available</p>';
+            return;
+        }
+
+        container.innerHTML = `
+        <div class="text-center">
+            <div class="text-4xl font-bold text-blue-600 mb-2">${avgDays}</div>
+            <div class="text-gray-600">Average Days to Resolve</div>
+            <div class="mt-4 text-sm text-gray-500">
+                Based on ${document.getElementById('resolvedComplaints').textContent} resolved complaints
+            </div>
+        </div>
+    `;
+    }
+
+    function updateRatingStats(ratingStats) {
+        const avgRating = ratingStats.avg_rating || 0;
+        const totalRatings = ratingStats.total_ratings || 0;
+        const satisfactionRate = avgRating >= 4 ? ((avgRating - 4) * 100).toFixed(1) : 0;
+
+        document.getElementById('avgRating').textContent = avgRating.toFixed(1);
+        document.getElementById('totalRatings').textContent = totalRatings;
+        document.getElementById('satisfactionRate').textContent = satisfactionRate + '%';
+    }
+
+    function getStatusBarColor(status) {
+        const colors = {
+            'submitted': 'bg-blue-500',
+            'under_review': 'bg-yellow-500',
+            'in_progress': 'bg-orange-500',
+            'resolved': 'bg-green-500',
+            'rejected': 'bg-red-500'
+        };
+        return colors[status] || 'bg-gray-500';
+    }
+
+    function getUrgencyBarColor(urgency) {
+        const colors = {
+            'low': 'bg-gray-400',
+            'medium': 'bg-yellow-500',
+            'high': 'bg-orange-500',
+            'critical': 'bg-red-500'
+        };
+        return colors[urgency] || 'bg-gray-400';
+    }
+</script>
+{% endblock %}

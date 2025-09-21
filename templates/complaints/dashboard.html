@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Smart City Platform{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">
+            {% if user.is_official %}
+            Official Dashboard
+            {% else %}
+            Citizen Dashboard
+            {% endif %}
+        </h1>
+        <p class="text-gray-600 mt-2">
+            {% if user.is_official %}
+            Manage and track citizen complaints
+            {% else %}
+            Track your submitted complaints and stay updated
+            {% endif %}
+        </p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <div class="flex items-center">
+                <div class="bg-blue-100 p-3 rounded-full">
+                    <i class="fas fa-list text-blue-600 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <h3 class="text-2xl font-bold text-gray-900" id="totalComplaints">-</h3>
+                    <p class="text-gray-600">Total Complaints</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <div class="flex items-center">
+                <div class="bg-green-100 p-3 rounded-full">
+                    <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <h3 class="text-2xl font-bold text-gray-900" id="resolvedComplaints">-</h3>
+                    <p class="text-gray-600">Resolved</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <div class="flex items-center">
+                <div class="bg-yellow-100 p-3 rounded-full">
+                    <i class="fas fa-clock text-yellow-600 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <h3 class="text-2xl font-bold text-gray-900" id="pendingComplaints">-</h3>
+                    <p class="text-gray-600">Pending</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <div class="flex items-center">
+                <div class="bg-purple-100 p-3 rounded-full">
+                    <i class="fas fa-percentage text-purple-600 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <h3 class="text-2xl font-bold text-gray-900" id="resolutionRate">-</h3>
+                    <p class="text-gray-600">Resolution Rate</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <h2 class="text-xl font-semibold text-gray-900 mb-4">Quick Actions</h2>
+            <div class="space-y-3">
+                {% if user.is_citizen %}
+                <a href="{% url 'complaint_create' %}"
+                    class="block w-full bg-blue-600 text-white text-center py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                    <i class="fas fa-plus mr-2"></i>Submit New Complaint
+                </a>
+                <a href="{% url 'complaint_list' %}"
+                    class="block w-full bg-gray-600 text-white text-center py-3 px-4 rounded-lg hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-list mr-2"></i>View My Complaints
+                </a>
+                {% else %}
+                <a href="{% url 'complaint_list' %}"
+                    class="block w-full bg-blue-600 text-white text-center py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                    <i class="fas fa-list mr-2"></i>View All Complaints
+                </a>
+                <a href="{% url 'analytics' %}"
+                    class="block w-full bg-green-600 text-white text-center py-3 px-4 rounded-lg hover:bg-green-700 transition-colors">
+                    <i class="fas fa-chart-bar mr-2"></i>View Analytics
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <h2 class="text-xl font-semibold text-gray-900 mb-4">Recent Activity</h2>
+            <div id="recentActivity" class="space-y-3">
+                <div class="text-center text-gray-500 py-4">
+                    <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+                    <p>Loading recent activity...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Complaints -->
+    <div class="bg-white rounded-lg shadow-md">
+        <div class="p-6 border-b border-gray-200">
+            <h2 class="text-xl font-semibold text-gray-900">Recent Complaints</h2>
+        </div>
+        <div class="p-6">
+            <div id="recentComplaints">
+                <div class="text-center text-gray-500 py-8">
+                    <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+                    <p>Loading complaints...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Load dashboard data
+    document.addEventListener('DOMContentLoaded', function () {
+        loadDashboardData();
+        loadRecentComplaints();
+    });
+
+    function loadDashboardData() {
+        fetch('/api/complaints/analytics/')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('totalComplaints').textContent = data.total_complaints || 0;
+                document.getElementById('resolvedComplaints').textContent = data.resolved_complaints || 0;
+                document.getElementById('pendingComplaints').textContent = data.pending_complaints || 0;
+                document.getElementById('resolutionRate').textContent = (data.resolution_rate || 0).toFixed(1) + '%';
+            })
+            .catch(error => {
+                console.error('Error loading dashboard data:', error);
+            });
+    }
+
+    function loadRecentComplaints() {
+        fetch('/api/complaints/my-complaints/')
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('recentComplaints');
+                if (data.length === 0) {
+                    container.innerHTML = '<p class="text-gray-500 text-center py-4">No complaints found</p>';
+                    return;
+                }
+
+                const complaints = data.slice(0, 5); // Show only first 5
+                container.innerHTML = complaints.map(complaint => `
+                <div class="border-b border-gray-200 py-4 last:border-b-0">
+                    <div class="flex items-center justify-between">
+                        <div class="flex-1">
+                            <h3 class="text-sm font-medium text-gray-900">${complaint.title}</h3>
+                            <p class="text-sm text-gray-500">${complaint.category_name}</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="px-2 py-1 text-xs rounded-full ${getStatusColor(complaint.status)}">
+                                ${complaint.status.replace('_', ' ').toUpperCase()}
+                            </span>
+                            <span class="text-xs text-gray-500">${formatDate(complaint.created_at)}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            })
+            .catch(error => {
+                console.error('Error loading recent complaints:', error);
+                document.getElementById('recentComplaints').innerHTML = '<p class="text-red-500 text-center py-4">Error loading complaints</p>';
+            });
+    }
+
+    function getStatusColor(status) {
+        const colors = {
+            'submitted': 'bg-blue-100 text-blue-800',
+            'under_review': 'bg-yellow-100 text-yellow-800',
+            'in_progress': 'bg-orange-100 text-orange-800',
+            'resolved': 'bg-green-100 text-green-800',
+            'rejected': 'bg-red-100 text-red-800'
+        };
+        return colors[status] || 'bg-gray-100 text-gray-800';
+    }
+
+    function formatDate(dateString) {
+        const date = new Date(dateString);
+        return date.toLocaleDateString();
+    }
+</script>
+{% endblock %}

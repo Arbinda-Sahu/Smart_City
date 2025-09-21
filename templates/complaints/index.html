@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Smart City Platform{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="gradient-bg py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h1 class="text-4xl md:text-6xl font-bold text-white mb-6">
+            Smart City Feedback & Management
+        </h1>
+        <p class="text-xl text-gray-200 mb-8 max-w-3xl mx-auto">
+            Bridge the communication gap between citizens and government officials.
+            Report civic issues, track progress, and build a better community together.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            {% if user.is_authenticated %}
+            <a href="{% url 'complaint_create' %}"
+                class="bg-white text-purple-600 hover:bg-gray-100 px-8 py-3 rounded-lg text-lg font-semibold transition-all">
+                <i class="fas fa-plus mr-2"></i>Submit Complaint
+            </a>
+            <a href="{% url 'dashboard' %}"
+                class="border-2 border-white text-white hover:bg-white hover:text-purple-600 px-8 py-3 rounded-lg text-lg font-semibold transition-all">
+                <i class="fas fa-tachometer-alt mr-2"></i>View Dashboard
+            </a>
+            {% else %}
+            <a href="{% url 'register' %}"
+                class="bg-white text-purple-600 hover:bg-gray-100 px-8 py-3 rounded-lg text-lg font-semibold transition-all">
+                <i class="fas fa-user-plus mr-2"></i>Get Started
+            </a>
+            <a href="{% url 'login' %}"
+                class="border-2 border-white text-white hover:bg-white hover:text-purple-600 px-8 py-3 rounded-lg text-lg font-semibold transition-all">
+                <i class="fas fa-sign-in-alt mr-2"></i>Login
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Key Features</h2>
+            <p class="text-lg text-gray-600">Powerful tools for effective civic engagement</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Feature 1 -->
+            <div class="bg-gray-50 p-6 rounded-lg card-hover transition-all">
+                <div class="text-center">
+                    <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-mobile-alt text-blue-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Easy Reporting</h3>
+                    <p class="text-gray-600">Submit complaints with photos and GPS location in just a few clicks</p>
+                </div>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="bg-gray-50 p-6 rounded-lg card-hover transition-all">
+                <div class="text-center">
+                    <div class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-robot text-green-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">AI-Powered</h3>
+                    <p class="text-gray-600">Smart categorization and priority assignment using artificial intelligence
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="bg-gray-50 p-6 rounded-lg card-hover transition-all">
+                <div class="text-center">
+                    <div class="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-chart-line text-purple-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Real-time Tracking</h3>
+                    <p class="text-gray-600">Track your complaint status and receive instant notifications</p>
+                </div>
+            </div>
+
+            <!-- Feature 4 -->
+            <div class="bg-gray-50 p-6 rounded-lg card-hover transition-all">
+                <div class="text-center">
+                    <div class="bg-yellow-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-users text-yellow-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Dual Dashboard</h3>
+                    <p class="text-gray-600">Separate interfaces for citizens and government officials</p>
+                </div>
+            </div>
+
+            <!-- Feature 5 -->
+            <div class="bg-gray-50 p-6 rounded-lg card-hover transition-all">
+                <div class="text-center">
+                    <div class="bg-red-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-shield-alt text-red-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Secure & Private</h3>
+                    <p class="text-gray-600">Your data is protected with enterprise-grade security</p>
+                </div>
+            </div>
+
+            <!-- Feature 6 -->
+            <div class="bg-gray-50 p-6 rounded-lg card-hover transition-all">
+                <div class="text-center">
+                    <div class="bg-indigo-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-comments text-indigo-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">AI Chatbot</h3>
+                    <p class="text-gray-600">Get instant help and guidance with our smart assistant</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Categories Section -->
+<div class="py-16 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Report Issues</h2>
+            <p class="text-lg text-gray-600">Choose the category that best describes your concern</p>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div class="bg-white p-6 rounded-lg text-center card-hover transition-all">
+                <i class="fas fa-road text-3xl text-blue-600 mb-3"></i>
+                <h3 class="font-semibold text-gray-900">Road Issues</h3>
+            </div>
+            <div class="bg-white p-6 rounded-lg text-center card-hover transition-all">
+                <i class="fas fa-trash text-3xl text-green-600 mb-3"></i>
+                <h3 class="font-semibold text-gray-900">Sanitation</h3>
+            </div>
+            <div class="bg-white p-6 rounded-lg text-center card-hover transition-all">
+                <i class="fas fa-tint text-3xl text-blue-500 mb-3"></i>
+                <h3 class="font-semibold text-gray-900">Water Issues</h3>
+            </div>
+            <div class="bg-white p-6 rounded-lg text-center card-hover transition-all">
+                <i class="fas fa-bolt text-3xl text-yellow-500 mb-3"></i>
+                <h3 class="font-semibold text-gray-900">Electricity</h3>
+            </div>
+            <div class="bg-white p-6 rounded-lg text-center card-hover transition-all">
+                <i class="fas fa-shield-alt text-3xl text-red-600 mb-3"></i>
+                <h3 class="font-semibold text-gray-900">Public Safety</h3>
+            </div>
+            <div class="bg-white p-6 rounded-lg text-center card-hover transition-all">
+                <i class="fas fa-leaf text-3xl text-green-500 mb-3"></i>
+                <h3 class="font-semibold text-gray-900">Environment</h3>
+            </div>
+            <div class="bg-white p-6 rounded-lg text-center card-hover transition-all">
+                <i class="fas fa-building text-3xl text-gray-600 mb-3"></i>
+                <h3 class="font-semibold text-gray-900">Infrastructure</h3>
+            </div>
+            <div class="bg-white p-6 rounded-lg text-center card-hover transition-all">
+                <i class="fas fa-heartbeat text-3xl text-pink-600 mb-3"></i>
+                <h3 class="font-semibold text-gray-900">Health</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CTA Section -->
+<div class="py-16 bg-white">
+    <div class="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
+        <h2 class="text-3xl font-bold text-gray-900 mb-4">Ready to Make a Difference?</h2>
+        <p class="text-lg text-gray-600 mb-8">
+            Join thousands of citizens who are actively contributing to their community's improvement.
+        </p>
+        {% if not user.is_authenticated %}
+        <a href="{% url 'register' %}"
+            class="bg-purple-600 text-white hover:bg-purple-700 px-8 py-3 rounded-lg text-lg font-semibold transition-all">
+            <i class="fas fa-user-plus mr-2"></i>Create Account
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
